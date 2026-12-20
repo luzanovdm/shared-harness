@@ -1,8 +1,32 @@
 ---
 name: coordinate-work
-description: Keep authority, revisions and evidence aligned when resuming work or coordinating explicitly authorized parallel assignments.
+description: Control ordered work, supervision, independent review, handoffs and recovery using the original request and observable results.
 ---
 
-Join by task and checkout. Read the primary messages, latest corrections, current files and actual process results before delegating, resuming, publishing or claiming completion. Preserve exclusions, assigned revision, open choices, stops and evidence. Record one private entry per task with links to related work. Resolve git rev-parse --git-path agent/RESUME.md in the assigned checkout. Update just that entry after compaction and on completion. Without Git keep private notes outside the product.
+## Establish the scope independently
 
-Parallel work needs explicit authority and disjoint ownership. Pass the exact stage, constraints, code standards and acceptance cases. No nested delegation or independent heavy jobs. Validate returned edits and results directly. Reuse confirmed evidence only while inputs match. A status report cannot approve publication. For a repeated failure check the corrected process on the failing example and on a legitimate case.
+Read the original messages and current corrections. Separate requirements, rejected attempts, proposals, choices, permissions and stops. Identify the user outcome and the condition that would disprove it. For example, an export may contain the right number of rows but omit one customer and repeat another.
+
+Before delegating or producing alternatives, preserve a reference to the original scope and the revision being assessed. Reuse the project's existing records. Derive expected cases from the request, behavior and contracts independently of the delivery list. Record later changes with their source and scope. Keep earlier decisions for unaffected cases.
+
+## Control the sequence
+
+Follow only the stages the user requested. For each one identify who acts, what result the next stage needs, which observation allows progress and where to return on failure. Start with the first unmet condition. If asked to establish a process, demonstrate it on a past failure and a valid case, then use it on real work in the same assignment.
+
+Give authorized delegates the source, corrections, constraints, exact stage and acceptance cases. Parallel work needs explicit authority and disjoint ownership. No nested delegation or independent heavy jobs. When independent alternatives are requested, let their authors solve the same problem without seeing a preferred solution first.
+
+## Challenge the result
+
+Open the actual deliverable alongside the original. Follow a real user action across a boundary where the outcome changes, including failure or return when relevant. Explain what the user can see or do differently. Check every requested case before claiming full coverage. A sample can disprove a claim but cannot establish unobserved cases.
+
+Compare the original scope, assignment and result in both directions. If a required case disappeared from both downstream lists, restore it from the original. A digest computed from a reduced list only identifies that list. For a partial transfer retain the full scope and compare the authorized subset separately.
+
+For each requested independent round verify who inspected which revision, what they observed, which decision followed and how it was rechecked. Distinguish an independent author from a critic. A repeated report, a renamed artifact or a changed file hash cannot demonstrate a new judgment. Keep a strong result unchanged when a fresh comparison supports it. Never introduce cosmetic churn to count rounds.
+
+## Correct and resume
+
+When supervising, compare reported progress with actual work. If authorized to intervene, send a reproducible discrepancy to the responsible person or session. Check the response against the next result. Keep it open until verified. A new correction reopens the affected cases and dependent checks. Preserve evidence that still applies.
+
+Before transfer verify that the receiver has the selected revision, exact scope and authority. A component choice cannot approve its surrounding composition. A successful dispatch proves only dispatch. Report the last verified outcome, remaining uncertainty and any decision only the owner can make.
+
+Keep one private recovery entry per task and checkout. Resolve `git rev-parse --git-path agent/RESUME.md` and update only that entry after compaction and on completion. Without Git keep private notes outside the product. Link to the source, current revision, evidence, outstanding discrepancies and next permitted action.

@@ -38,11 +38,17 @@ Start a fresh session in a project. Try asking “Which project rules apply to a
 | [policy.md](policy.md) | Common engineering principles, scope, and verification requirements |
 | [plan-change](skills/plan-change/SKILL.md) | Locate the owner and choose a pattern, cost bounds, and a regression check |
 | [inspect-change](skills/inspect-change/SKILL.md) | Review the actual change, its consumers, and observed results |
-| [coordinate-work](skills/coordinate-work/SKILL.md) | Preserve scope and evidence across handoffs and resumed sessions |
+| [coordinate-work](skills/coordinate-work/SKILL.md) | Supervise ordered work, independent reviews, handoffs, and resumed sessions |
 | `~/.config/shared-harness/local.md` | Optional personal preferences, appended when you run the installer |
 | Project `AGENTS.md` | Product contracts, tools, constraints, and links to decisions and tasks |
 
 Keep personal preferences outside the checkout. Never put credentials in instructions. After changing the policy or your preferences, rerun the installer to refresh generated files.
+
+## How supervision works
+
+Suppose a team requests reports for three regions. A handoff lists two and the delivered files match that handoff. The agent compares both with the original request, identifies the missing region, and checks the corrected report. If the owner approved a pilot for only two regions, those two can move forward while the third stays visible in the original scope.
+
+The agent applies this procedure when coordinating work. It uses the project's existing records and checks actual outcomes. It does not grant itself authority to contact another session, start more agents, or publish a result. No background monitor runs after installation.
 
 ## Optional project routing
 

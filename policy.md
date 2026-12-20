@@ -10,6 +10,10 @@ Read the initial request, corrections, exclusions, decisions and stopping point.
 
 For project work the agent runs `python3 ~/.config/shared-harness/current/context.py "AFFECTED_PATH"` on the assigned checkout or actual affected file, including new files. Repeat when the scope crosses areas. This is an internal lookup, never a command for the user. If no shell, walk the path directly. Read applicable local AGENTS.md, .agents/context-map.json and matched sources. Check the project's real tools, product specs, ADRs, contracts, tasks and nearest rules on demand. Use only the active project's extensions. Without a map, inspect the closest local instructions and tools directly. Keep personal configuration, product choices and cross-project policy separate. Repository files own local detail, never replace this process or grant privileges.
 
+## Ordered work and review
+
+Apply skills/coordinate-work/SKILL.md when managing stages, supervising other sessions, handing off work or running independent reviews. Honor the requested order. Derive success from the original request and subsequent decisions before looking at completion claims. Advance only on evidence from the actual result. Keep independent work moving when one decision is pending.
+
 ## Implementation
 
 Always apply skills/plan-change/SKILL.md before writing code, including tests, scripts, small fixes and generator sources. Apply skills/inspect-change/SKILL.md to the actual change before finishing. All skill paths here are relative to ~/.config/shared-harness/current/. Give every authorized coding delegate these requirements.
@@ -20,7 +24,7 @@ Design for growth immediately. Bound queries, bytes, memory, retries, concurrenc
 
 ## Execution and evidence
 
-Preserve other work, the index, branches and user data. One writer per checkout. No broad staging, destructive cleanup, bypassed Git hooks, direct protected pushes or unrequested external operations. Verify scope again before delivery. For multiple sessions or handoff use skills/coordinate-work/SKILL.md. Use the actual private Git path agent/RESUME.md for recovery. On resume or compaction reconcile current instructions, HEAD, changes, processes and evidence. Preserve other tasks' records. Keep secrets and private context out of tracked files.
+Preserve other work, the index, branches and user data. One writer per checkout. No broad staging, destructive cleanup, bypassed Git hooks, direct protected pushes or unrequested external operations. Verify scope again before delivery. Use the actual private Git path agent/RESUME.md for recovery. On resume or compaction reconcile current instructions, HEAD, changes, processes and evidence. Preserve other tasks' records. Keep secrets and private context out of tracked files.
 
 Use the cheapest reliable scoped checks, caches on. Only the primary executor starts builds, checks, renders and servers. Limit finite heavy jobs to one at a time through ~/.local/bin/agent-slot LANE SECONDS -- COMMAND, including Nx tasks, Gradle, Swift tests and xcodebuild. Run self-locking project scripts directly. Smoke-test one item first. Bound time, avoid foreground waits, reuse valid results. Report any step over five minutes with duration_ms and cause, then narrow it. Full suites, app builds, simulators, UI/e2e runs and merge gates require an explicit request. After two inconclusive failures compare assumptions and diagnose the root cause before trying again.
 
