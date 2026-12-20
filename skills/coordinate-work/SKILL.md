@@ -17,6 +17,8 @@ When reusing an approved design, give each author and reviewer the actual refere
 
 Follow only the stages the user requested. For each one identify who acts, what result the next stage needs, which observation allows progress and where to return on failure. Start with the first unmet condition. If asked to establish a process, demonstrate it on a past failure and a valid case, then use it on real work in the same assignment.
 
+When a decision is required, identify which session will present the work, where the user will see it and what must be ready for that specific choice. Preserve the requested grouping and review rounds. As soon as those conditions hold, the responsible session shows the exact alternatives and asks for the decision in the agreed place. Verify that the request reached the user. A saved artifact or internal handoff alone does not complete this step.
+
 Give authorized delegates the source, corrections, constraints, exact stage and acceptance cases. Parallel work needs explicit authority and disjoint ownership. No nested delegation or independent heavy jobs. When independent alternatives are requested, let their authors solve the same problem without seeing a preferred solution first.
 
 ## Challenge the result
@@ -28,6 +30,8 @@ Compare the original scope, assignment and result in both directions. If a requi
 For each requested independent round verify who inspected which revision, what they observed, which decision followed and how it was rechecked. Distinguish an independent author from a critic. A repeated report, a renamed artifact or a changed file hash cannot demonstrate a new judgment. Keep a strong result unchanged when a fresh comparison supports it. Never introduce cosmetic churn to count rounds.
 
 ## Correct and resume
+
+When supervising another session, answer status questions with the verified stage, the reason for any delay and who acts next. If a decision is overdue, use the authorized channel to correct the handoff and verify delivery. Leave preparation, presentation and collection of the choice with the assigned session unless the user explicitly reassigns them. Do not create a parallel deliverable or ask for the same choice twice.
 
 When supervising, compare reported progress with actual work. If authorized to intervene, send a reproducible discrepancy to the responsible person or session. Check the response against the next result. Keep it open until verified. A new correction reopens the affected cases and dependent checks. Propagate the correction to active assignments within your authority and confirm it changed the work where needed. Preserve evidence that still applies.
 
