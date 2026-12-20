@@ -11,6 +11,8 @@ Before delegating or producing alternatives, preserve a reference to the origina
 
 Match each decision or comment by stable identity to its original object and revision. List order, a shared heading or a repeated version label can point to the wrong artifact. Resolve ambiguity from source history first. If it persists, show only the conflicting originals and ask which one was meant. Preserve the distinction between unselected and rejected.
 
+When reusing an approved design, give each author and reviewer the actual reference. Distinguish what must stay the same from what may vary. Keep the chosen part intact across alternatives. Apply later corrections only to the properties they address. If the original is missing, label any reconstruction and keep it out of transfers that require an exact match.
+
 ## Control the sequence
 
 Follow only the stages the user requested. For each one identify who acts, what result the next stage needs, which observation allows progress and where to return on failure. Start with the first unmet condition. If asked to establish a process, demonstrate it on a past failure and a valid case, then use it on real work in the same assignment.
