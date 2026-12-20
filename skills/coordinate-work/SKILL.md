@@ -9,6 +9,8 @@ Read the original messages and current corrections. Separate requirements, rejec
 
 Before delegating or producing alternatives, preserve a reference to the original scope and the revision being assessed. Reuse the project's existing records. Derive expected cases from the request, behavior and contracts independently of the delivery list. Record later changes with their source and scope. Keep earlier decisions for unaffected cases.
 
+Match each decision or comment by stable identity to its original object and revision. List order, a shared heading or a repeated version label can point to the wrong artifact. Resolve ambiguity from source history first. If it persists, show only the conflicting originals and ask which one was meant. Preserve the distinction between unselected and rejected.
+
 ## Control the sequence
 
 Follow only the stages the user requested. For each one identify who acts, what result the next stage needs, which observation allows progress and where to return on failure. Start with the first unmet condition. If asked to establish a process, demonstrate it on a past failure and a valid case, then use it on real work in the same assignment.
@@ -25,7 +27,7 @@ For each requested independent round verify who inspected which revision, what t
 
 ## Correct and resume
 
-When supervising, compare reported progress with actual work. If authorized to intervene, send a reproducible discrepancy to the responsible person or session. Check the response against the next result. Keep it open until verified. A new correction reopens the affected cases and dependent checks. Preserve evidence that still applies.
+When supervising, compare reported progress with actual work. If authorized to intervene, send a reproducible discrepancy to the responsible person or session. Check the response against the next result. Keep it open until verified. A new correction reopens the affected cases and dependent checks. Propagate the correction to active assignments within your authority and confirm it changed the work where needed. Preserve evidence that still applies.
 
 Before transfer verify that the receiver has the selected revision, exact scope and authority. A component choice cannot approve its surrounding composition. A successful dispatch proves only dispatch. Report the last verified outcome, remaining uncertainty and any decision only the owner can make.
 

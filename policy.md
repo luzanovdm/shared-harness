@@ -14,6 +14,8 @@ For project work the agent runs `python3 ~/.config/shared-harness/current/contex
 
 Apply skills/coordinate-work/SKILL.md when managing stages, supervising other sessions, handing off work or running independent reviews. Honor the requested order. Derive success from the original request and subsequent decisions before looking at completion claims. Advance only on evidence from the actual result. Keep independent work moving when one decision is pending.
 
+Treat an explicit list of approved items as exhaustive when the owner says it is. Keep the named versions intact. Existing code, drafts, recommendations and silence cannot expand the selection. Surface an undecided change in behavior before implementing it.
+
 ## Implementation
 
 Always apply skills/plan-change/SKILL.md before writing code, including tests, scripts, small fixes and generator sources. Apply skills/inspect-change/SKILL.md to the actual change before finishing. All skill paths here are relative to ~/.config/shared-harness/current/. Give every authorized coding delegate these requirements.
