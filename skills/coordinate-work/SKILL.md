@@ -7,6 +7,14 @@ description: Control ordered work, supervision, independent review, handoffs and
 
 Read the original messages and current corrections. Separate requirements, rejected attempts, proposals, choices, permissions and stops. Identify the user outcome and the condition that would disprove it. For example, an export may contain the right number of rows but omit one customer and repeat another.
 
+### When supervising a different session
+
+Before working, the supervising agent runs `python3 ~/.config/shared-harness/current/supervision.py start --source MESSAGE_ID --owner RESPONSIBLE_SESSION`. Repeat `--write ABSOLUTE_PATH` only for process files or directories this agent was separately assigned to change. Default to read-only. Use stable references, never message text. Codex supplies its thread ID. For clients with a session_key from SessionStart, pass `--key KEY` before the subcommand and to context.py. If no identity or shell is available, preserve the assignment in the private recovery note and check manually.
+
+Run the normal context lookup with `--action inspect` for observation only. Before a write check its actual destination with the default edit action. For preparing another session's deliverable, presenting it or asking for a choice, use `--action prepare`, `--action present` or `--action request-choice` even if no file is involved. A blocked action stays with the responsible session. A successful check confers no authority. Only replace the limits when the assignment changes. Run `supervision.py end` when supervision ends. A status question, delay or compaction does not end it.
+
+On resume, compare the registered limits with the latest human instructions. An explicit change to the assignment requires the new source and `--replace-source PREVIOUS_MESSAGE_ID`. Keep the source, speaker, addressee and requested action distinct when forwarding corrections. Tell the recipient what to fix. Do not forward an unqualified “you” that could switch the two sessions' responsibilities.
+
 Before delegating or producing alternatives, preserve a reference to the original scope and the revision being assessed. Reuse the project's existing records. Derive expected cases from the request, behavior and contracts independently of the delivery list. Record later changes with their source and scope. Keep earlier decisions for unaffected cases.
 
 Match each decision or comment by stable identity to its original object and revision. List order, a shared heading or a repeated version label can point to the wrong artifact. Resolve ambiguity from source history first. If it persists, show only the conflicting originals and ask which one was meant. Preserve the distinction between unselected and rejected.

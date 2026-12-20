@@ -50,6 +50,12 @@ Suppose a team requests reports for three regions. A handoff lists two and the d
 
 The agent applies this procedure when coordinating work. It uses the project's existing records and checks actual outcomes. It does not grant itself authority to contact another session, start more agents, or publish a result. No background monitor runs after installation.
 
+When one session supervises another, the reviewer registers the assignment internally. The reviewer can inspect the result and report delays. The session responsible for delivery presents it and asks for the user's decision. A status request leaves those responsibilities unchanged.
+
+The private record in `~/.cache/shared-harness/supervision` contains source and owner references and any separately assigned process paths. The session key is derived from the client and session ID. Ending supervision removes the record. The agent follows [coordinate-work](skills/coordinate-work/SKILL.md) to register and check it. Ordinary sessions need no setup.
+
+For a registered reviewer, the context lookup defaults to an edit check. Status 3 means the action belongs outside the review assignment. Inspection uses `--action inspect`. The Claude Code and Antigravity adapters also check supported file edits before execution. Codex relies on the agent running the lookup. These checks cannot intercept chat replies or arbitrary shell writes, verify the meaning of a source reference, or protect against an agent that skips registration.
+
 ## Optional project routing
 
 Add `.agents/context-map.json` at the repository root when different areas need different source files. All fields are optional. For example, a storage change in this project requires both the engineering guide and the storage guide.

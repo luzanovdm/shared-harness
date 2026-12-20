@@ -1,5 +1,5 @@
 """One lifecycle with two native event adapters. No command or file contents persisted."""
-from hashlib import sha256
+import supervision
 import json
 from pathlib import Path
 import re
@@ -36,7 +36,7 @@ def evaluate(event, data, agy):
     args = (data.get("toolCall",{}).get("args") if agy else data.get("tool_input")) or {}
     cwd = Path(data.get("cwd") or (data.get("workspacePaths") or [Path.cwd()])[0])
     identity = data.get("conversationId" if agy else "session_id") or str(cwd)
-    session = sha256(f"{agy}/{identity}".encode()).hexdigest()
+    session = supervision.session_key(agy, identity)
     if event == "stop":
         if data.get("stop_hook_active") or data.get("continuationActive") or data.get("terminationReason") not in (None,"","NO_TOOL_CALL"):
             return
@@ -50,6 +50,10 @@ def evaluate(event, data, agy):
                          cwd=location,lookup=lambda folder: project(folder)[3])
     raw = args.get("file_path") or args.get("TargetFile") or args.get("Path") or args.get("AbsolutePath")
     path = (cwd / raw).resolve() if raw else cwd
+    if event == "before":
+        refusal = supervision.restriction(supervision.read(session), path if raw else None, "edit")
+        if refusal:
+            return refusal
     if event == "read":
         if raw:
             state(session,"read",str(path))
@@ -64,6 +68,10 @@ def evaluate(event, data, agy):
         return
     info = resolve(path)
     if event == "start":
+        if data.get("conversationId" if agy else "session_id"):
+            info["session_key"] = session
+            if scope := supervision.read(session):
+                info["supervision"] = scope
         return "Shared Harness · " + json.dumps({k:v for k,v in info.items() if k!="topics"},ensure_ascii=False)
     if event == "before":
         if info["git_unavailable"]:

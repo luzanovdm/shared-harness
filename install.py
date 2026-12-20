@@ -12,7 +12,7 @@ BASE = ".config/shared-harness"
 PLUGIN = ".gemini/config/plugins/shared-harness"
 RULES = (".codex/AGENTS.md", ".claude/CLAUDE.md", ".gemini/AGENTS.md")
 SKILLS = ("plan-change", "inspect-change", "coordinate-work")
-RUNTIME = ("context.py", "events.py", "checks.py", "slot_args.py", "agent-slot")
+RUNTIME = ("context.py", "events.py", "checks.py", "slot_args.py", "supervision.py", "agent-slot")
 EVENTS = (
     ("SessionStart", "start", None, None),
     ("PostToolUse", "read", "Read", "read_file|view_file"),

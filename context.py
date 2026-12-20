@@ -1,6 +1,8 @@
 """Read declarative project context, keeping source identity tied to the checkout."""
 import json
+import argparse
 from pathlib import Path
+import supervision
 import subprocess
 import sys
 
@@ -149,8 +151,21 @@ def resolve(target):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("target", nargs="?", default=".")
+    parser.add_argument("--key")
+    parser.add_argument("--action", choices=("inspect","edit","prepare","present","request-choice"), default="edit")
+    args = parser.parse_args()
     try:
-        result = resolve(sys.argv[1] if len(sys.argv) > 1 else Path.cwd())
+        scope = supervision.read(supervision.current(args.key))
+        result = resolve(args.target)
+        if scope:
+            result["supervision"] = scope
+        refusal = supervision.restriction(scope, Path(args.target).expanduser(), args.action)
+        if refusal:
+            result["blocked"] = refusal
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            sys.exit(3)
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         print(json.dumps({"invalid_context":str(exc)}))
         sys.exit(2)
