@@ -6,7 +6,7 @@ The [shared policy](policy.md) separates review, implementation, and delivery. I
 
 | Client | How the workflow loads |
 | --- | --- |
-| Codex | Reads `~/.codex/AGENTS.md`. The agent runs the context lookup. This installation does not register Codex hooks. |
+| Codex | Reads `~/.codex/AGENTS.md`. User hooks in `~/.codex/hooks.json` check supervised tool calls and restore the assignment on new prompts after trust review. |
 | Claude Code | Reads `~/.claude/CLAUDE.md`. User hooks supply project context and check supported tool calls. |
 | Antigravity | Reads `~/.gemini/AGENTS.md`. A user plugin handles startup, tool events, and review reminders. |
 
@@ -29,7 +29,7 @@ python3 install.py --check
 
 An empty `pending` list and exit status 0 confirm that the managed files match the installation. Keep the checkout in place. The installed links point to it. Make sure `~/.local/bin` is on the clients' PATH. If you extracted an archive that dropped executable permissions, run `chmod +x agent-slot` before installing.
 
-Start a fresh session in a project. Try asking “Which project rules apply to a change in src/storage, and which files define them?” The project lookup is automatic during normal work.
+Review [the Codex adapter](codex_hooks.py) and [shell limits](shell_scope.py). In Codex CLI open `/hooks` and review the Shared Harness entries for `PreToolUse` and `UserPromptSubmit`. [Codex skips untrusted hooks](https://developers.openai.com/codex/hooks/). An empty installer diff only verifies configuration files. Start a fresh session to pick up new settings.
 
 ## What belongs where
 
@@ -54,7 +54,9 @@ When one session supervises another, the reviewer registers the assignment inter
 
 The private record in `~/.cache/shared-harness/supervision` contains source and owner references and any separately assigned process paths. The session key is derived from the client and session ID. Ending supervision removes the record. The agent follows [coordinate-work](skills/coordinate-work/SKILL.md) to register and check it. Ordinary sessions need no setup.
 
-For a registered reviewer, the context lookup defaults to an edit check. Status 3 means the action belongs outside the review assignment. Inspection uses `--action inspect`. The Claude Code and Antigravity adapters also check supported file edits before execution. Codex relies on the agent running the lookup. These checks cannot intercept chat replies or arbitrary shell writes, verify the meaning of a source reference, or protect against an agent that skips registration.
+For a registered reviewer, the context lookup defaults to an edit check. Status 3 means the action belongs outside the review assignment. Inspection uses `--action inspect`. On the first Codex app read of another thread, the hook places an unclassified session in read-only mode. The agent checks the assignment, confirms supervision or releases the provisional restriction for ordinary reference work. Reading the current thread does not activate it.
+
+All three adapters check supported edits and reject unwrapped shell commands during supervision. The agent uses the internal shell prefix supplied by the hook. On macOS the runner uses `sandbox-exec`. On Linux it requires `/usr/bin/bwrap` and usable namespaces. It permits writes to registered paths and a disposable temporary directory. Without a supported sandbox it refuses to launch. Ordinary sessions keep their usual shell.
 
 ## Optional project routing
 
@@ -97,6 +99,6 @@ Use `agent-slot general 60 -- COMMAND` for a bounded job. The other labels are `
 
 ### Limits and local data
 
-The hooks can check supported file reads, edits, and common shell commands. A review reminder records that an edit happened. It cannot prove that a check passed. Shell edits, delegated tools, and events a client omits can bypass these checks. Use repository permissions and CI for enforcement.
+Hooks cover only events the host delivers. They cannot verify intent, filter chat replies, constrain existing processes, or govern writes through unrelated tools and services. An unregistered review outside the Codex cross-thread trigger still relies on the agent registering the assignment. The runner limits local file writes. It does not isolate network access or replace client permissions. Use repository permissions and CI for enforcement.
 
-Timing logs in `~/.cache/agent-slots` omit command arguments. Hook state in `~/.cache/shared-harness` contains session digests and paths. Entries older than seven days are removed on use. Keep configuration, caches, and session records private.
+Timing logs in `~/.cache/agent-slots` omit command arguments. Read and edit entries in `~/.cache/shared-harness/events.db` expire after seven days. Supervision records persist until the assignment ends. Keep configuration, caches, and session records private.

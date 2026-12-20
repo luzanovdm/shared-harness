@@ -5,14 +5,15 @@ import json
 import os
 from pathlib import Path
 import shlex
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, gettempdir
 
 ROOT = Path(__file__).resolve().parent
 BASE = ".config/shared-harness"
 PLUGIN = ".gemini/config/plugins/shared-harness"
 RULES = (".codex/AGENTS.md", ".claude/CLAUDE.md", ".gemini/AGENTS.md")
 SKILLS = ("plan-change", "inspect-change", "coordinate-work")
-RUNTIME = ("context.py", "events.py", "checks.py", "slot_args.py", "supervision.py", "agent-slot")
+RUNTIME = ("context.py", "events.py", "checks.py", "slot_args.py", "supervision.py",
+           "shell_scope.py", "codex_hooks.py", "agent-slot")
 EVENTS = (
     ("SessionStart", "start", None, None),
     ("PostToolUse", "read", "Read", "read_file|view_file"),
@@ -66,11 +67,12 @@ def desired(home):
     return files, links, hooks
 
 
-def settings(home, hooks):
-    claude = home / ".claude/settings.json"
-    config = load(claude)
+def merge_hooks(path, hooks):
+    if path.is_symlink():
+        raise ValueError(f"Unexpected settings link: {path}")
+    config = load(path)
     if config.get("disableAllHooks"):
-        raise ValueError("Claude hooks disabled")
+        raise ValueError(f"Hooks disabled in {path}")
     managed = {group["hooks"][0]["command"]:event for event,groups in hooks.items() for group in groups}
     for event, registered in config.get("hooks",{}).items():
         for group in registered:
@@ -87,19 +89,41 @@ def settings(home, hooks):
                 raise ValueError(f"Unexpected hook configuration for {event}")
             if not found:
                 target.append(group)
+    return config
+
+
+def settings(home, hooks):
+    claude = home / ".claude/settings.json"
+    codex = home / ".codex/hooks.json"
+    entry = shlex.quote(str(home / BASE / "current/codex_hooks.py"))
+    codex_hooks = {}
+    for event, matcher in (("PreToolUse", "^(Bash|apply_patch|mcp__codex_app__read_thread)$"),
+                           ("UserPromptSubmit", None)):
+        hook = {"type":"command", "command":f"python3 {entry} {event}", "timeout":5}
+        group = {"hooks":[hook]}
+        if matcher:
+            group["matcher"] = matcher
+        codex_hooks[event] = [group]
     agy = home / ".gemini/config/config.json"
     prefs = load(agy)
     prefs.setdefault("plugins",{}).setdefault("shared-harness",{})["enabled"] = True
-    return {claude:config, agy:prefs}
+    return {claude:merge_hooks(claude, hooks), agy:prefs, codex:merge_hooks(codex, codex_hooks)}
 
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
-        stream.write(text.encode())
-        if path.is_file():
-            os.fchmod(stream.fileno(), path.stat().st_mode & 0o777)
-    os.replace(stream.name,path)
+    # A supervised installer may replace a file without creating siblings.
+    scratch = Path(gettempdir())
+    directory = scratch if scratch.stat().st_dev == path.parent.stat().st_dev else path.parent
+    stream = NamedTemporaryFile(dir=directory, delete=False)
+    try:
+        with stream:
+            stream.write(text.encode())
+            if path.is_file():
+                os.fchmod(stream.fileno(), path.stat().st_mode & 0o777)
+        os.replace(stream.name,path)
+    finally:
+        Path(stream.name).unlink(missing_ok=True)
 
 
 def reconcile(home, apply=False):

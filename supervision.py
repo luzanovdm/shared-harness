@@ -62,6 +62,24 @@ def restriction(scope, target, action):
             ". Report the verified status or route the finding within your authority. Source " + scope["source"])
 
 
+def save(key, scope, *, initial=False):
+    """A concurrent discovery event must never replace a confirmed assignment."""
+    path = location(key)
+    payload = json.dumps(scope).encode()
+    if len(payload) > 65536:
+        raise ValueError("Oversized supervision record")
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        out.write(payload)
+    try:
+        if initial:
+            os.link(out.name, path)
+        else:
+            os.replace(out.name, path)
+    finally:
+        Path(out.name).unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--key")
@@ -89,13 +107,7 @@ def main():
         return
     if prior and (args.replace_source != prior["source"] or prior["source"] == args.source):
         raise ValueError("Existing supervision limits differ. Check the original and new assignments.")
-    payload = json.dumps(scope).encode()
-    if len(payload) > 65536:
-        raise ValueError("Oversized supervision record")
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, delete=False) as out:
-        out.write(payload)
-    os.replace(out.name, path)
+    save(key, scope, initial=prior is None)
 
 
 if __name__ == "__main__":

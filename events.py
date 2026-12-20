@@ -1,4 +1,6 @@
-"""One lifecycle with two native event adapters. No command or file contents persisted."""
+"""Native event adapters. No command or file contents persisted."""
+import shlex
+import shell_scope
 import supervision
 import json
 from pathlib import Path
@@ -30,6 +32,16 @@ def state(session, action, key=""):
         db.execute("INSERT OR REPLACE INTO work VALUES (?,?,?,?)",(session,action,key,time.time()))
 
 
+def shell_check(session, text, location):
+    if supervision.read(session):
+        text = shell_scope.unwrap(text, session)
+        if text is None:
+            return ("Supervision is active. Use this exact prefix followed by one shell-quoted command: "
+                    + shlex.join(shell_scope.prefix(session)) + ". For an assignment change only: "
+                    + shlex.join(shell_scope.lifecycle(session)))
+    return violation(text, cwd=location,lookup=lambda folder: project(folder)[3])
+
+
 def evaluate(event, data, agy):
     if event in ("edit","read") and (data.get("error") or data.get("is_error")):
         return
@@ -46,8 +58,7 @@ def evaluate(event, data, agy):
         return
     if event == "command":
         location = cwd / Path(args.get("Cwd") or ".").expanduser()
-        return violation(args.get("command") or args.get("CommandLine",""),
-                         cwd=location,lookup=lambda folder: project(folder)[3])
+        return shell_check(session, args.get("command") or args.get("CommandLine",""), location)
     raw = args.get("file_path") or args.get("TargetFile") or args.get("Path") or args.get("AbsolutePath")
     path = (cwd / raw).resolve() if raw else cwd
     if event == "before":

@@ -17,6 +17,9 @@ class Supervision(unittest.TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.home = Path(temp.name).resolve()
+        cache = patch.object(events, "CACHE", self.home / "cache")
+        cache.start()
+        self.addCleanup(cache.stop)
         self.process = self.home / "process"
         self.process.mkdir()
         self.output = self.home / "comparison.html"

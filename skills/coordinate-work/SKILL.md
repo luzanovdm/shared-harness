@@ -9,11 +9,15 @@ Read the original messages and current corrections. Separate requirements, rejec
 
 ### When supervising a different session
 
+Codex may already have set provisional read-only limits when you opened another thread. Check the original request first. For actual supervision use the assignment control prefix from the hook with `start` and the supplied `--replace-source pending-…`. For ordinary reference reading, release only that provisional record with `end`. Never release an active review for convenience.
+
 Before working, the supervising agent runs `python3 ~/.config/shared-harness/current/supervision.py start --source MESSAGE_ID --owner RESPONSIBLE_SESSION`. Repeat `--write ABSOLUTE_PATH` only for process files or directories this agent was separately assigned to change. Default to read-only. Use stable references, never message text. Codex supplies its thread ID. For clients with a session_key from SessionStart, pass `--key KEY` before the subcommand and to context.py. If no identity or shell is available, preserve the assignment in the private recovery note and check manually.
 
 Run the normal context lookup with `--action inspect` for observation only. Before a write check its actual destination with the default edit action. For preparing another session's deliverable, presenting it or asking for a choice, use `--action prepare`, `--action present` or `--action request-choice` even if no file is involved. A blocked action stays with the responsible session. A successful check confers no authority. Only replace the limits when the assignment changes. Run `supervision.py end` when supervision ends. A status question, delay or compaction does not end it.
 
 On resume, compare the registered limits with the latest human instructions. An explicit change to the assignment requires the new source and `--replace-source PREVIOUS_MESSAGE_ID`. Keep the source, speaker, addressee and requested action distinct when forwarding corrections. Tell the recipient what to fix. Do not forward an unqualified “you” that could switch the two sessions' responsibilities.
+
+While registered, use the shell prefix from the hook followed by the entire command as one shell-quoted argument. Put any pipelines or redirections inside the argument. Use the separate assignment control prefix only for the lifecycle changes above. If the hook is unavailable, run `python3 ~/.config/shared-harness/current/shell_scope.py` with no arguments to obtain the current prefixes. Keep the user out of these internal steps. Use native inspection or scoped file edits if a sandbox is unavailable.
 
 Before delegating or producing alternatives, preserve a reference to the original scope and the revision being assessed. Reuse the project's existing records. Derive expected cases from the request, behavior and contracts independently of the delivery list. Record later changes with their source and scope. Keep earlier decisions for unaffected cases.
 
