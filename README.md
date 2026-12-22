@@ -72,7 +72,9 @@ python3 scope_list.py review --result src/pages/start
 - `review` prepares a brief for a separate read-only agent. It contains the person's words, the source, and the result. Only that agent's verdict marks an item as done.
 - A handoff that omits an open item is refused, with the full list to include.
 - After compaction the hook returns the person's own words and the list.
-- A turn that ends with open items is reopened once per state, unless the answer already gives the count or a reader received the brief in the last 15 minutes.
+- The reader also lists choices that contradict the source or have no basis. They become open items.
+- Before a question reaches the person, the agent sees their latest words once and checks whether the source already answers it.
+- A turn that claims completion with open items is reopened once per state, unless the answer admits that work remains or a reader received the brief in the last 15 minutes.
 - The first long handoff in a session without a list is refused once, with a reminder to register one.
 
 The hooks cannot judge whether a list is needed or its pattern is too narrow. They do not see a claim made in the middle of a turn. Codex and Antigravity have no lists.

@@ -92,6 +92,31 @@ class Scope(unittest.TestCase):
         self.assertIn("No scope list exists", json.dumps(self.call("handoff", tool_input={"prompt": long})))
         self.assertFalse(self.call("handoff", tool_input={"prompt": long}))
 
+    def test_question_is_checked_once_per_owner_message(self):
+        def ask(**args):
+            return self.call("question", tool_input=args, transcript_path=str(self.journal))
+        self.assertFalse(ask(recap="Progress only"))
+        self.assertFalse(ask(ask="Commit?", actions=[{"action": "commit"}]))
+        shown = json.dumps(ask(ask="Three entries or one?", actions=[{"label": "Three"}]), ensure_ascii=False)
+        self.assertIn("deny", shown)
+        self.assertIn("Сделай всё, что в сториз", shown)
+        self.assertNotIn("says the owner", shown)
+        self.assertFalse(ask(ask="Another wording?"))
+        self.log(self.human("Делай по аудиту"))
+        self.assertIn("Делай по аудиту", json.dumps(ask(questions=[{"question": "Which?"}]), ensure_ascii=False))
+
+    def test_only_a_completion_claim_is_reopened(self):
+        self.start()
+        for ok in ("Проект ещё не готов. Сделано: архитектура", "Жду два исследования", "Not all done yet"):
+            self.assertFalse(self.call("stop", last_assistant_message=ok), ok)
+        self.assertTrue(self.call("stop", last_assistant_message="Всё реализовано"))
+
+    def test_unsupported_choice_becomes_an_open_item(self):
+        prompt = self.review()
+        done = [{"id": n, "state": "done"} for n in (1, 2)]
+        self.finish(prompt, json.dumps({"items": done, "missing": [], "unsupported": ["a.md:3, menu, the audit chose one question"]}))
+        self.assertEqual(self.states(), ["done", "done", "open"])
+
     def test_stop_waits_for_a_fresh_review_only(self):
         self.review()
         self.assertFalse(self.call("stop", last_assistant_message="Готово"))

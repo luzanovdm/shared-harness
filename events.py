@@ -57,10 +57,23 @@ def handoff(key, args):
         return refusal
     if text.startswith("Scope review ") or ("message" in args and len(text) < scope_list.SHORT_MESSAGE):
         return None
-    if not data and kind not in scope_list.READ_ONLY and len(text) >= scope_list.SHORT_MESSAGE and not state(key, "prompted"):
+    if not data and kind not in scope_list.READ_ONLY and len(text) >= scope_list.SHORT_MESSAGE and "handoff" not in state(key, "prompted"):
         state(key, "prompt", "handoff")
         return scope_list.NO_LIST
     return scope_list.handoff_refusal(data, kind, text)
+
+
+def question(key, args, path):
+    """Return the owner's words once before a question. App buttons such as commit need no check."""
+    buttons = args.get("actions") or []
+    if not (args.get("ask") or args.get("questions")) or (buttons and all(b.get("action") for b in buttons)):
+        return None
+    words = journal.read(path)[1]
+    mark = f"question {len(words)}"
+    if not words or mark in state(key, "prompted"):
+        return None
+    state(key, "prompt", mark)
+    return scope_list.BEFORE_QUESTION.format(words=journal.excerpt(words, 3000))
 
 
 def reader_finished(key, data):
@@ -97,6 +110,8 @@ def evaluate(event, data, agy):
         return finish(session, data, agy)
     if event == "handoff":
         return handoff(session, args)
+    if event == "question":
+        return question(session, args, data.get("transcript_path"))
     if event == "verdict":
         return reader_finished(session, data)
     if event == "command":

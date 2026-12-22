@@ -24,6 +24,7 @@ EVENTS = (
 )
 CLAUDE_EVENTS = (
     ("PreToolUse", "handoff", "Agent|SendMessage|mcp__ccd_session__start_session"),
+    ("PreToolUse", "question", "AskUserQuestion|mcp__ccd_turn__wrap_up"),
     ("SubagentStop", "verdict", None),
 )
 

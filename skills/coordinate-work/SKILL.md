@@ -39,6 +39,8 @@ Give authorized delegates the source, corrections, constraints, exact stage and 
 
 ## Challenge the result
 
+A review can show that a result departs from its sources. Its own suggestions are not decisions: adopt one only when a named source or the owner supports it.
+
 Open the actual deliverable alongside the original. Follow a real user action across a boundary where the outcome changes, including failure or return when relevant. Explain what the user can see or do differently. Check every requested case before claiming full coverage. A sample can disprove a claim but cannot establish unobserved cases.
 
 Compare the original scope, assignment and result in both directions. If a required case disappeared from both downstream lists, restore it from the original. A digest computed from a reduced list only identifies that list. For a partial transfer retain the full scope and compare the authorized subset separately.
