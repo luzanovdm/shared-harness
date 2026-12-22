@@ -1,5 +1,7 @@
 """Native event adapters. No command or file contents persisted."""
 import shlex
+import journal
+import scope_list
 import shell_scope
 import supervision
 import json
@@ -10,7 +12,7 @@ import sys
 import time
 from context import project, resolve
 from subprocess import TimeoutExpired
-from checks import violation, review_signals
+from checks import invocations, violation, review_signals
 
 CACHE = Path.home() / ".cache/shared-harness"
 CODE = {".py",".js",".ts",".tsx",".jsx",".html",".scss",".css",".swift",".kt",".kts",
@@ -27,8 +29,9 @@ def state(session, action, key=""):
             pending = [r[0] for r in db.execute("SELECT path FROM work WHERE id=? AND tag='edit'",(session,))]
             db.execute("DELETE FROM work WHERE id=? AND tag='edit'",(session,))
             return pending
-        if action == "seen":
-            return {r[0] for r in db.execute("SELECT path FROM work WHERE id=? AND tag='read'",(session,))}
+        if action in ("seen", "signalled", "prompted"):
+            tag = {"seen": "read", "signalled": "signal", "prompted": "prompt"}[action]
+            return {r[0] for r in db.execute("SELECT path FROM work WHERE id=? AND tag=?",(session,tag))}
         db.execute("INSERT OR REPLACE INTO work VALUES (?,?,?,?)",(session,action,key,time.time()))
 
 
@@ -39,7 +42,46 @@ def shell_check(session, text, location):
             return ("Supervision is active. Use this exact prefix followed by one shell-quoted command: "
                     + shlex.join(shell_scope.prefix(session)) + ". For an assignment change only: "
                     + shlex.join(shell_scope.lifecycle(session)))
+    try:
+        list(invocations(text))
+    except ValueError as exc:
+        return f"The command could not be parsed ({exc}). Balance its quotes, or save the script to a file and run that."
     return violation(text, cwd=location,lookup=lambda folder: project(folder)[3])
+
+
+def handoff(key, args):
+    data = scope_list.read(key)
+    kind = args.get("subagent_type", "")
+    text = args.get("prompt") or args.get("message") or ""
+    if refusal := scope_list.review_refusal(key, data, kind, text):
+        return refusal
+    if text.startswith("Scope review ") or ("message" in args and len(text) < scope_list.SHORT_MESSAGE):
+        return None
+    if not data and kind not in scope_list.READ_ONLY and len(text) >= scope_list.SHORT_MESSAGE and not state(key, "prompted"):
+        state(key, "prompt", "handoff")
+        return scope_list.NO_LIST
+    return scope_list.handoff_refusal(data, kind, text)
+
+
+def reader_finished(key, data):
+    path = data.get("agent_transcript_path")
+    if not path or not scope_list.read(key):
+        return
+    scope_list.record_verdict(key, *journal.delegated(path))
+
+
+def finish(key, data, agy):
+    """Only an incomplete scope, or a file signal the client cannot show earlier, reopens a turn."""
+    if agy:
+        pending = state(key, "stop")
+        return "Check once: " + ", ".join(pending) if pending else None
+    scope = scope_list.read(key)
+    if scope_list.reviewing(key, scope):
+        return None
+    notice, mark = scope_list.stop_notice(scope, data.get("last_assistant_message"))
+    if notice:
+        scope_list.save(key, dict(scope, told=mark))
+    return notice
 
 
 def evaluate(event, data, agy):
@@ -52,10 +94,11 @@ def evaluate(event, data, agy):
     if event == "stop":
         if data.get("stop_hook_active") or data.get("continuationActive") or data.get("terminationReason") not in (None,"","NO_TOOL_CALL"):
             return
-        pending = state(session,"stop")
-        if pending:
-            return "Review the final diff and actual scoped check results once for " + ", ".join(pending) + ". Reuse valid results. State gaps."
-        return
+        return finish(session, data, agy)
+    if event == "handoff":
+        return handoff(session, args)
+    if event == "verdict":
+        return reader_finished(session, data)
     if event == "command":
         location = cwd / Path(args.get("Cwd") or ".").expanduser()
         return shell_check(session, args.get("command") or args.get("CommandLine",""), location)
@@ -73,7 +116,11 @@ def evaluate(event, data, agy):
         if raw and path.suffix in CODE:
             info = resolve(path)
             notices = review_signals(path, info.get("topics",{}))
-            state(session, "edit", info["root"] + notices)
+            if notices and agy:
+                state(session, "edit", info["root"] + notices)
+            elif notices and str(path) not in state(session, "signalled"):
+                state(session, "signal", str(path))
+                return "Check once:" + notices
         return
     if event == "before" and (not raw or path.suffix not in CODE):
         return
@@ -83,7 +130,11 @@ def evaluate(event, data, agy):
             info["session_key"] = session
             if scope := supervision.read(session):
                 info["supervision"] = scope
-        return "Shared Harness · " + json.dumps({k:v for k,v in info.items() if k!="topics"},ensure_ascii=False)
+        notice = "Shared Harness · " + json.dumps({k:v for k,v in info.items() if k!="topics"},ensure_ascii=False)
+        if data.get("source") == "compact" and not agy:
+            words = journal.read(data.get("transcript_path"))[1]
+            notice += "\n\n" + scope_list.after_compaction(scope_list.read(session), words)
+        return notice
     if event == "before":
         if info["git_unavailable"]:
             return "Git metadata is unavailable. Verify the assigned checkout before editing code."
@@ -105,7 +156,7 @@ def response(event, data, agy):
         message = evaluate(event, data, agy)
     except (ValueError, OSError, RuntimeError, TimeoutExpired, sqlite3.Error) as exc:
         message = f"Shared Harness could not verify project context ({type(exc).__name__}). Inspect the local map and checkout."
-        if event in ("edit","read","stop"):
+        if event in ("edit","read","stop","verdict"):
             print(message,file=sys.stderr)
             return {}
     if not message:
@@ -114,6 +165,8 @@ def response(event, data, agy):
         if agy:
             return {"injectSteps":[{"systemMessage":{"systemMessage":message}}]}
         return {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":message}}
+    if event == "edit":
+        return {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":message}}
     if event == "stop":
         return {"decision":"continue" if agy else "block","reason":message}
     if agy:

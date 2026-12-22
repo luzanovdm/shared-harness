@@ -12,8 +12,8 @@ BASE = ".config/shared-harness"
 PLUGIN = ".gemini/config/plugins/shared-harness"
 RULES = (".codex/AGENTS.md", ".claude/CLAUDE.md", ".gemini/AGENTS.md")
 SKILLS = ("plan-change", "inspect-change", "coordinate-work")
-RUNTIME = ("context.py", "events.py", "checks.py", "slot_args.py", "supervision.py",
-           "shell_scope.py", "codex_hooks.py", "agent-slot")
+RUNTIME = ("context.py", "events.py", "checks.py", "guards.py", "shell_text.py", "slot_args.py", "supervision.py",
+           "shell_scope.py", "codex_hooks.py", "journal.py", "scope_list.py", "agent-slot")
 EVENTS = (
     ("SessionStart", "start", None, None),
     ("PostToolUse", "read", "Read", "read_file|view_file"),
@@ -21,6 +21,10 @@ EVENTS = (
     ("PreToolUse", "command", "Bash", "run_command"),
     ("PostToolUse", "edit", "Edit|Write", "edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content"),
     ("Stop", "stop", None, None),
+)
+CLAUDE_EVENTS = (
+    ("PreToolUse", "handoff", "Agent|SendMessage|mcp__ccd_session__start_session"),
+    ("SubagentStop", "verdict", None),
 )
 
 
@@ -44,6 +48,9 @@ def adapters(home):
             hook = {"type":"command", "command":f"python3 {entry} {client} {action}", "timeout":5}
             group = {"matcher":matcher, "hooks":[hook]} if matcher else {"hooks":[hook]}
             groups.setdefault(event,[]).append(hook if client=="agy" and not matcher else group)
+    for event, action, matcher in CLAUDE_EVENTS:
+        hook = {"type":"command", "command":f"python3 {entry} claude {action}", "timeout":5}
+        claude.setdefault(event,[]).append({"matcher":matcher, "hooks":[hook]} if matcher else {"hooks":[hook]})
     return claude, {"shared-harness":{"enabled":True, **agy}}
 
 

@@ -8,7 +8,7 @@ The [shared policy](policy.md) separates review, implementation, and delivery. I
 | --- | --- |
 | Codex | Reads `~/.codex/AGENTS.md`. User hooks in `~/.codex/hooks.json` check supervised tool calls and restore the assignment on new prompts after trust review. |
 | Claude Code | Reads `~/.claude/CLAUDE.md`. User hooks supply project context and check supported tool calls. |
-| Antigravity | Reads `~/.gemini/AGENTS.md`. A user plugin handles startup, tool events, and review reminders. |
+| Antigravity | Reads `~/.gemini/AGENTS.md`. A user plugin handles startup, tool events, and file signals. |
 
 ## Quick start
 
@@ -58,6 +58,31 @@ For a registered reviewer, the context lookup defaults to an edit check. Status 
 
 All three adapters check supported edits and reject unwrapped shell commands during supervision. The agent uses the internal shell prefix supplied by the hook. On macOS the runner uses `sandbox-exec`. On Linux it requires `/usr/bin/bwrap` and usable namespaces. It permits writes to registered paths and a disposable temporary directory. Without a supported sandbox it refuses to launch. Ordinary sessions keep their usual shell.
 
+## How requested scope stays complete
+
+In Claude Code an agent can register the items of a named source, for example stories or a list of pages.
+
+```sh
+python3 scope_list.py start --source stories.ts --pattern "task\('(.+?)'\)"
+python3 scope_list.py postpone 2 --quote "the owner's exact words"
+python3 scope_list.py review --result src/pages/start
+```
+
+- Items can be added, never removed. Postponing requires a quote found in the messages a person typed in this session.
+- `review` prepares a brief for a separate read-only agent. It contains the person's words, the source, and the result. Only that agent's verdict marks an item as done.
+- A handoff that omits an open item is refused, with the full list to include.
+- After compaction the hook returns the person's own words and the list.
+- A turn that ends with open items is reopened once per state, unless the answer already gives the count or a reader received the brief in the last 15 minutes.
+- The first long handoff in a session without a list is refused once, with a reminder to register one.
+
+The hooks cannot judge whether a list is needed or its pattern is too narrow. They do not see a claim made in the middle of a turn. Codex and Antigravity have no lists.
+
+## What the command check covers
+
+The check refuses forced recursive deletion, a hard reset, a forced clean, broad staging, a forced push, skipped Git hooks, new worktrees made directly, and heavy tasks started outside `agent-slot`. [guards.py](guards.py) declares these operations. Option order and grouping do not matter. The check looks inside `bash -c`, `eval`, `xargs`, `find -exec`, loops, and scripts that the same command saves and starts.
+
+It prevents mistakes and is not a sandbox. It does not open a script saved by an earlier command, or read variables, aliases, and substitutions inside quoted text.
+
 ## Optional project routing
 
 Add `.agents/context-map.json` at the repository root when different areas need different source files. All fields are optional. For example, a storage change in this project requires both the engineering guide and the storage guide.
@@ -101,4 +126,4 @@ Use `agent-slot general 60 -- COMMAND` for a bounded job. The other labels are `
 
 Hooks cover only events the host delivers. They cannot verify intent, filter chat replies, constrain existing processes, or govern writes through unrelated tools and services. An unregistered review outside the Codex cross-thread trigger still relies on the agent registering the assignment. The runner limits local file writes. It does not isolate network access or replace client permissions. Use repository permissions and CI for enforcement.
 
-Timing logs in `~/.cache/agent-slots` omit command arguments. Read and edit entries in `~/.cache/shared-harness/events.db` expire after seven days. Supervision records persist until the assignment ends. Keep configuration, caches, and session records private.
+Timing logs in `~/.cache/agent-slots` omit command arguments. Read and edit entries in `~/.cache/shared-harness/events.db` expire after seven days. Supervision records persist until the assignment ends. Scope lists in `~/.cache/shared-harness/scope` persist until deleted. They hold item names and quotes. A review brief also holds the person's messages and is deleted after the verdict. Keep configuration, caches, and session records private.

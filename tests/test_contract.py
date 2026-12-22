@@ -81,10 +81,15 @@ class Contract(unittest.TestCase):
             self.assertIn("deny",json.dumps(events.response("command",cmd,agy)))
             self.assertIn("Shared Harness",json.dumps(events.response("start",info,agy)))
             edit = dict(info,tool_input={"file_path":"main.ts"},toolCall={"args":{"Path":"main.ts"}})
-            for _ in range(2):
-                events.response("edit",edit,agy)
-                self.assertIn("decision",events.response("stop",info,agy))
-                self.assertFalse(events.response("stop",info,agy))
+            self.assertFalse(events.response("edit",edit,agy))
+            self.assertFalse(events.response("stop",info,agy))
+            (self.dir/"main.ts").write_text("\n"*303)
+            shown = events.response("edit",edit,agy)
+            self.assertEqual("responsibility" in json.dumps(shown), not agy)
+            self.assertFalse(events.response("edit",edit,agy))
+            self.assertEqual("decision" in events.response("stop",info,agy), agy)
+            self.assertFalse(events.response("stop",info,agy))
+            (self.dir/"main.ts").unlink()
 
     def test_before_edit(self):
         (self.dir / "AGENTS.md").touch()
